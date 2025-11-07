@@ -1,4 +1,4 @@
-import { Home, Receipt, Target, CreditCard, Moon, Sun } from "lucide-react";
+import { Home, Receipt, Target, CreditCard, Moon, Sun, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import {
@@ -14,6 +14,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const menuItems = [
   {
@@ -41,6 +42,7 @@ const menuItems = [
 export function AppSidebar() {
   const [location] = useLocation();
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const { user } = useAuth();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
@@ -55,6 +57,10 @@ export function AppSidebar() {
     setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
     document.documentElement.classList.toggle("dark", newTheme === "dark");
+  };
+
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
   };
 
   return (
@@ -86,7 +92,12 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 space-y-2">
+        {user && (
+          <div className="px-2 py-1 text-sm text-muted-foreground border-t pt-2">
+            <p className="font-medium truncate">{user.email || user.firstName || "User"}</p>
+          </div>
+        )}
         <Button
           variant="ghost"
           size="sm"
@@ -105,6 +116,16 @@ export function AppSidebar() {
               Light Mode
             </>
           )}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleLogout}
+          className="w-full justify-start"
+          data-testid="button-logout"
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Log Out
         </Button>
       </SidebarFooter>
     </Sidebar>

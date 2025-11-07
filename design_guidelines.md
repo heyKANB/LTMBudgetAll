@@ -9,6 +9,26 @@
 3. **Touch-friendly**: Large tap targets for mobile transaction entry
 4. **Data density balance**: Show enough information without overwhelming
 
+## Color System
+
+**Brand Colors**:
+- **Primary (Teal)**: #3AA6A0 - Used for primary actions, active states, and key CTAs
+- **Background (Cream)**: #FAF7F2 - Main page background for a warm, approachable feel
+- **Accent (Gold-beige)**: #DCC6A0 - Secondary highlights, hover states, and subtle accents
+
+**Usage Guidelines**:
+- Primary teal: Buttons, links, progress indicators when on track
+- Cream background: Main canvas, card backgrounds
+- Gold-beige accent: Secondary buttons, borders, subtle highlights
+- Success (green): Budget categories under budget, positive indicators
+- Warning (amber): Categories approaching limit
+- Destructive (red): Over-budget categories, delete actions
+
+**Text Hierarchy**:
+- Primary text: Dark gray/charcoal on cream background
+- Secondary text: Medium gray for supporting information
+- Tertiary text: Light gray for metadata and timestamps
+
 ## Typography System
 
 **Font Family**: 

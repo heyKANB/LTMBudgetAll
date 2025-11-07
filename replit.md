@@ -10,6 +10,26 @@ The application follows a full-stack TypeScript architecture with React on the f
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### November 7, 2025
+- **Security Hardening**: Fixed all IDOR (Insecure Direct Object Reference) vulnerabilities
+  - Added comprehensive ownership validation to all create/update/delete operations
+  - Implemented two-step ownership checks: fetch with JOIN to verify ownership, then mutate
+  - Prevented resource reassignment by stripping ownership fields (budgetId, categoryId, userId) from update payloads
+  - Added categoryId validation to transaction creation to prevent cross-user category references
+  - All routes now properly validate that resources belong to the authenticated user before allowing mutations
+
+- **Color Scheme Update**: Changed from green to teal/cream/gold-beige palette
+  - Primary: Teal #3AA6A0 (HSL: 177 48% 44%) - used for CTAs, primary buttons, and active states
+  - Background: Cream #FAF7F2 (HSL: 38 50% 96%) - warm, approachable main background
+  - Accent: Gold-beige #DCC6A0 (HSL: 38 47% 75%) - secondary highlights and hover states
+  - Updated both light and dark mode color variables for consistent theming
+
+- **Database Integrity**: Added unique indexes
+  - `budgets` table: Unique index on (user_id, month) to prevent duplicate budgets
+  - `budget_members` table: Unique index on (budget_id, user_id) to prevent duplicate memberships
+
 ## System Architecture
 
 ### Frontend Architecture
