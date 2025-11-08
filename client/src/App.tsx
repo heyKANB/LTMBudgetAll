@@ -13,29 +13,16 @@ import Debts from "@/pages/debts";
 import Landing from "@/pages/landing";
 import NotFound from "@/pages/not-found";
 
-function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+function UnauthenticatedRouter() {
+  return (
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route component={Landing} />
+    </Switch>
+  );
+}
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <Switch>
-        <Route path="/" component={Landing} />
-        <Route component={Landing} />
-      </Switch>
-    );
-  }
-
+function AuthenticatedRouter() {
   return (
     <Switch>
       <Route path="/" component={Budget} />
@@ -69,7 +56,7 @@ function AuthenticatedApp() {
             <div className="w-9" />
           </header>
           <main className="flex-1 overflow-hidden">
-            <Router />
+            <AuthenticatedRouter />
           </main>
         </div>
       </div>
@@ -77,20 +64,32 @@ function AuthenticatedApp() {
   );
 }
 
-export default function App() {
+function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <UnauthenticatedRouter />;
+  }
+
+  return <AuthenticatedApp />;
+}
+
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {!isLoading && !isAuthenticated ? <Router /> : isLoading ? (
-          <div className="flex items-center justify-center h-screen">
-            <div className="text-center">
-              <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <p className="text-muted-foreground">Loading...</p>
-            </div>
-          </div>
-        ) : <AuthenticatedApp />}
+        <AppContent />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
