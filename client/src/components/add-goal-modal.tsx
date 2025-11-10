@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { insertSavingsGoalSchema, type SavingsGoal } from "@shared/schema";
+import { type SavingsGoal } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
@@ -16,10 +16,11 @@ interface AddGoalModalProps {
   goal?: SavingsGoal | null;
 }
 
-const formSchema = insertSavingsGoalSchema.extend({
+const formSchema = z.object({
   name: z.string().min(1, "Goal name is required"),
+  emoji: z.string().optional(),
   targetAmount: z.string().min(1, "Target amount is required"),
-  currentAmount: z.string(),
+  currentAmount: z.string().min(1, "Current amount is required"),
 });
 
 export function AddGoalModal({ isOpen, onClose, goal }: AddGoalModalProps) {
@@ -54,15 +55,27 @@ export function AddGoalModal({ isOpen, onClose, goal }: AddGoalModalProps) {
   }, [goal, form]);
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    console.log("Form submitted with data:", data);
+    
+    const sanitizedData = {
+      name: data.name,
+      targetAmount: data.targetAmount,
+      currentAmount: data.currentAmount,
+      ...(data.emoji && data.emoji.trim() !== "" && { emoji: data.emoji }),
+    };
+    
     try {
       if (goal) {
-        await apiRequest("PATCH", `/api/goals/${goal.id}`, data);
+        console.log("Updating goal:", goal.id);
+        await apiRequest("PATCH", `/api/goals/${goal.id}`, sanitizedData);
         toast({
           title: "Goal updated",
           description: "The savings goal has been updated successfully.",
         });
       } else {
-        await apiRequest("POST", "/api/goals", data);
+        console.log("Creating new goal");
+        const response = await apiRequest("POST", "/api/goals", sanitizedData);
+        console.log("Goal created successfully:", response);
         toast({
           title: "Goal added",
           description: "The savings goal has been added successfully.",
@@ -71,6 +84,7 @@ export function AddGoalModal({ isOpen, onClose, goal }: AddGoalModalProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       handleClose();
     } catch (error) {
+      console.error("Error saving goal:", error);
       toast({
         title: "Error",
         description: "Failed to save goal.",
@@ -172,7 +186,16 @@ export function AddGoalModal({ isOpen, onClose, goal }: AddGoalModalProps) {
               <Button type="button" variant="outline" onClick={handleClose} className="flex-1" data-testid="button-cancel-goal">
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1" data-testid="button-save-goal">
+              <Button 
+                type="submit" 
+                className="flex-1" 
+                data-testid="button-save-goal"
+                onClick={() => {
+                  console.log("Button clicked!");
+                  console.log("Form errors:", form.formState.errors);
+                  console.log("Form values:", form.getValues());
+                }}
+              >
                 {goal ? "Update" : "Add"} Goal
               </Button>
             </div>

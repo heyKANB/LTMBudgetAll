@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { insertDebtSchema, type Debt } from "@shared/schema";
+import { type Debt } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
@@ -16,10 +16,13 @@ interface AddDebtModalProps {
   debt?: Debt | null;
 }
 
-const formSchema = insertDebtSchema.extend({
+const formSchema = z.object({
   name: z.string().min(1, "Debt name is required"),
   totalAmount: z.string().min(1, "Total amount is required"),
   currentBalance: z.string().min(1, "Current balance is required"),
+  minimumPayment: z.string().optional(),
+  interestRate: z.string().optional(),
+  dueDate: z.string().optional(),
 });
 
 export function AddDebtModal({ isOpen, onClose, debt }: AddDebtModalProps) {
@@ -60,15 +63,29 @@ export function AddDebtModal({ isOpen, onClose, debt }: AddDebtModalProps) {
   }, [debt, form]);
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    console.log("Debt form submitted with data:", data);
+    
+    const sanitizedData = {
+      name: data.name,
+      totalAmount: data.totalAmount,
+      currentBalance: data.currentBalance,
+      ...(data.minimumPayment && data.minimumPayment.trim() !== "" && { minimumPayment: data.minimumPayment }),
+      ...(data.interestRate && data.interestRate.trim() !== "" && { interestRate: data.interestRate }),
+      ...(data.dueDate && data.dueDate.trim() !== "" && { dueDate: data.dueDate }),
+    };
+    
     try {
       if (debt) {
-        await apiRequest("PATCH", `/api/debts/${debt.id}`, data);
+        console.log("Updating debt:", debt.id);
+        await apiRequest("PATCH", `/api/debts/${debt.id}`, sanitizedData);
         toast({
           title: "Debt updated",
           description: "The debt has been updated successfully.",
         });
       } else {
-        await apiRequest("POST", "/api/debts", data);
+        console.log("Creating new debt");
+        const response = await apiRequest("POST", "/api/debts", sanitizedData);
+        console.log("Debt created successfully:", response);
         toast({
           title: "Debt added",
           description: "The debt has been added successfully.",
@@ -77,6 +94,7 @@ export function AddDebtModal({ isOpen, onClose, debt }: AddDebtModalProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/debts"] });
       handleClose();
     } catch (error) {
+      console.error("Error saving debt:", error);
       toast({
         title: "Error",
         description: "Failed to save debt.",
