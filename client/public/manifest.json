@@ -1,0 +1,43 @@
+{
+  "name": "EveryDollar Budget",
+  "short_name": "Budget",
+  "description": "Take control of your finances with zero-based budgeting. Track every dollar, manage expenses, and achieve your financial goals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#3AA6A0",
+  "orientation": "portrait-primary",
+  "id": "com.lets-talk-money.budgetapp",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Add Transaction",
+      "short_name": "Add",
+      "description": "Quickly add a new transaction",
+      "url": "/budget",
+      "icons": []
+    },
+    {
+      "name": "View Goals",
+      "short_name": "Goals",
+      "description": "Check your savings goals",
+      "url": "/goals",
+      "icons": []
+    }
+  ]
+}
