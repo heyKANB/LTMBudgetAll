@@ -12,6 +12,21 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### November 11, 2025
+- **Fixed Savings Goals & Debts Forms**: Resolved critical form submission bugs preventing users from saving goals and debts
+  - **Schema Validation Issue**: Replaced complex Drizzle-extended schemas with clean Zod schemas for proper string input validation
+  - **Empty String Handling**: Added data sanitization to omit empty optional fields (prevents database errors from empty strings in numeric columns)
+  - **URL Parsing Fix**: Converted relative URLs to absolute URLs for fetch API compatibility
+  - Forms now successfully save with proper validation and error handling
+  - All optional numeric fields (minimum payment, interest rate) are now correctly omitted when empty
+
+- **Production Deployment Error Handling**: Added comprehensive error handling and logging for production deployments
+  - Wrapped async server initialization in try-catch blocks to catch startup errors
+  - Added detailed logging at each initialization step (routes, Vite/static setup, server start)
+  - Added catch handler to async IIFE to handle unhandled errors
+  - Production errors now properly logged with full stack traces before process exit
+  - Improved visibility into deployment initialization failures
+
 ### November 7, 2025
 - **Security Hardening**: Fixed all IDOR (Insecure Direct Object Reference) vulnerabilities
   - Added comprehensive ownership validation to all create/update/delete operations
