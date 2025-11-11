@@ -1,0 +1,196 @@
+workflows:
+  # Web App Build & Deploy
+  web-app-production:
+    name: Production Web Build
+    instance_type: linux_x2
+    max_build_duration: 60
+    
+    environment:
+      groups:
+        - production_env
+      vars:
+        NODE_VERSION: "20"
+        APP_NAME: "Let's Talk Budgets"
+      node: 20
+      
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - node_modules
+    
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
+      cancel_previous_builds: true
+    
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+          
+      - name: Build production bundle
+        script: |
+          npm run build
+          
+      - name: Verify build output
+        script: |
+          if [ ! -d "dist/public" ]; then
+            echo "Error: Build output directory not found"
+            exit 1
+          fi
+          echo "Build successful! Output directory contents:"
+          ls -la dist/public
+          
+    artifacts:
+      - dist/public/**
+      
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
+
+  # Development Build & Test
+  web-app-development:
+    name: Development Build & Test
+    instance_type: linux
+    max_build_duration: 30
+    
+    environment:
+      node: 20
+      
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - node_modules
+    
+    triggering:
+      events:
+        - pull_request
+      branch_patterns:
+        - pattern: '*'
+          include: true
+      cancel_previous_builds: true
+    
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+          
+      - name: Run TypeScript type check
+        script: |
+          npm run check
+          
+      - name: Build application
+        script: |
+          npm run build
+          
+    artifacts:
+      - dist/public/**
+
+  # PWA Static Deployment (Firebase Hosting)
+  pwa-deploy-firebase:
+    name: Deploy PWA to Firebase
+    instance_type: linux_x2
+    max_build_duration: 60
+    
+    environment:
+      groups:
+        - firebase_credentials
+      vars:
+        FIREBASE_PROJECT_ID: "your-firebase-project-id"
+      node: 20
+      
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - node_modules
+    
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*.*.*'
+          include: true
+      cancel_previous_builds: false
+    
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+          npm install -g firebase-tools
+          
+      - name: Build production bundle
+        script: |
+          npm run build
+          
+      - name: Deploy to Firebase Hosting
+        script: |
+          firebase deploy --only hosting --token "$FIREBASE_TOKEN" --project "$FIREBASE_PROJECT_ID"
+          
+    artifacts:
+      - dist/public/**
+      
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
+      slack:
+        channel: '#deployments'
+        notify_on_build_start: false
+        notify:
+          success: true
+          failure: true
+
+  # PWA Static Deployment (Codemagic Pages)
+  pwa-deploy-static:
+    name: Deploy PWA to Codemagic Pages
+    instance_type: linux_x2
+    max_build_duration: 60
+    
+    environment:
+      node: 20
+      
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - node_modules
+    
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'release/*'
+          include: true
+      cancel_previous_builds: true
+    
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+          
+      - name: Build production bundle
+        script: |
+          npm run build
+          
+      - name: Prepare static files
+        script: |
+          # Copy manifest and icons to dist
+          cp client/public/manifest.json dist/public/
+          echo "Static files prepared for deployment"
+          
+    artifacts:
+      - dist/public/**
+      
+    publishing:
+      static_pages:
+        artifact: dist/public
