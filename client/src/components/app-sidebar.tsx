@@ -70,7 +70,7 @@ export function AppSidebar() {
           <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center">
             <span className="text-primary-foreground font-bold text-lg">$</span>
           </div>
-          <span className="font-bold text-lg">EveryDollar</span>
+          <span className="font-bold text-lg">Let's Talk Budgets</span>
         </div>
       </SidebarHeader>
       <SidebarContent>

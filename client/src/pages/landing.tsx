@@ -15,7 +15,7 @@ export default function Landing() {
             <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground">
               <DollarSign className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-bold">EveryDollar</h1>
+            <h1 className="text-2xl font-bold">Let's Talk Budgets</h1>
           </div>
           <Button onClick={handleLogin} size="lg" data-testid="button-login">
             Log In
@@ -99,7 +99,7 @@ export default function Landing() {
 
       <footer className="container mx-auto px-4 py-8 border-t mt-20">
         <p className="text-center text-muted-foreground text-sm">
-          © {new Date().getFullYear()} EveryDollar Budget App. All rights reserved.
+          © {new Date().getFullYear()} Let's Talk Budgets. All rights reserved.
         </p>
       </footer>
     </div>

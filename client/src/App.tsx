@@ -51,7 +51,7 @@ function AuthenticatedApp() {
               <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center">
                 <span className="text-primary-foreground font-bold">$</span>
               </div>
-              <span className="font-bold">EveryDollar</span>
+              <span className="font-bold">Let's Talk Budgets</span>
             </div>
             <div className="w-9" />
           </header>
